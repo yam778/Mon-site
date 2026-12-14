@@ -8,190 +8,174 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;padding:22px 14px;
- background:#101020;color:white;
- font-family:Arial,sans-serif;
+  margin:0;background:#171321;color:white;
+  font-family:Arial,sans-serif;text-align:center;
 }
-header{text-align:center;margin-bottom:25px}
-h1{color:#ff75c8}
-p{color:#c3bfd0}
-main{max-width:650px;margin:auto}
-.card{
- background:#201c35;padding:20px;
- border-radius:18px;margin-bottom:18px;
+header{padding:20px;background:#a32b9b}
+h1{margin:0;font-size:25px}
+main{padding:15px;max-width:650px;margin:auto}
+.panel{
+  background:#292238;padding:15px;border-radius:16px;
+  margin:12px 0;
 }
 button,.upload{
- display:block;width:100%;padding:14px;
- margin-top:12px;border:0;border-radius:10px;
- background:#a45bff;color:white;
- font-size:15px;font-weight:bold;text-align:center;
- cursor:pointer;
+  background:#d94ab7;color:white;border:0;
+  padding:12px 15px;border-radius:12px;
+  margin:5px;font-weight:bold;cursor:pointer;
 }
-input,select{
- width:100%;padding:12px;margin-top:8px;
- border-radius:9px;background:#151327;
- color:white;border:1px solid #625477;
-}
-label{display:block;margin-top:17px}
-#photo{
- display:none;width:100%;max-height:350px;
- object-fit:contain;border-radius:12px;
- margin-top:15px;
-}
+button:active{opacity:.7}
 canvas{
- width:100%;margin-top:15px;
- border-radius:12px;
- background:#29223b;
+  width:100%;background:#fff;border-radius:14px;
+  display:block;margin:auto;
 }
-.rainbow{
- height:9px;border-radius:10px;
- background:linear-gradient(to right,red,orange,yellow,green,blue,purple);
- margin:20px 0;
-}
+input[type=file]{display:none}
+label{display:inline-block}
+h3{margin:8px}
+#status{color:#f6b8ee;font-size:13px}
 </style>
 </head>
 <body>
 
 <header>
-<h1>🏳️‍🌈 PRIDE AVATAR</h1>
-<p>Crée ton avatar, ton style et tes couleurs.</p>
-<div class="rainbow"></div>
+<h1>🌈 Pride Avatar Studio</h1>
+<p>Ton style, tes règles !</p>
 </header>
 
 <main>
-<section class="card">
-<h2>📸 Ta photo</h2>
-<label class="upload" for="file">Importer une photo depuis mon iPhone</label>
-<input id="file" type="file" accept="image/*">
-<img id="photo" alt="Aperçu de la photo">
-<p>Choisis une photo que tu as le droit d'utiliser.</p>
-</section>
+<div class="panel">
+  <label class="upload" for="photo">📸 Choisir une photo</label>
+  <input id="photo" type="file" accept="image/*">
+  <p id="status">Choisis une photo pour commencer.</p>
+</div>
 
-<section class="card">
-<h2>🎨 Personnalisation</h2>
+<div class="panel">
+<h3>💄 Maquillage</h3>
+<button onclick="setMakeup('💋')">Rouge à lèvres</button>
+<button onclick="setMakeup('✨')">Fard à paupières</button>
+<button onclick="setMakeup('🌸')">Blush</button>
+<button onclick="setMakeup('')">Aucun</button>
+</div>
 
-<label>Style Pride</label>
-<select id="flag">
-<option value="rainbow">Arc-en-ciel 🏳️‍🌈</option>
-<option value="pink">Rose</option>
-<option value="blue">Bleu</option>
-<option value="purple">Violet</option>
-<option value="trans">Transgenre 🏳️‍⚧️</option>
-</select>
+<div class="panel">
+<h3>👗 Vêtements</h3>
+<button onclick="setClothes('👗')">Robe</button>
+<button onclick="setClothes('👚')">Haut</button>
+<button onclick="setClothes('👖')">Jupe / pantalon</button>
+<button onclick="setClothes('')">Aucun</button>
+</div>
 
-<label>Accessoire</label>
-<select id="accessory">
-<option value="">Aucun</option>
-<option value="🕶️">Lunettes</option>
-<option value="👑">Couronne</option>
-<option value="✨">Étoiles</option>
-<option value="🌈">Arc-en-ciel</option>
-</select>
+<div class="panel">
+<h3>💇 Coiffure</h3>
+<button onclick="setHair('💇‍♀️')">Longue</button>
+<button onclick="setHair('🎀')">Avec un nœud</button>
+<button onclick="setHair('👑')">Couronne</button>
+<button onclick="setHair('')">Aucune</button>
+</div>
 
-<label>Nom de ton avatar</label>
-<input id="name" maxlength="30" placeholder="Mon avatar">
+<div class="panel">
+<h3>💍 Accessoires</h3>
+<button onclick="setAccessory('💎')">Boucles d'oreilles</button>
+<button onclick="setAccessory('🕶️')">Lunettes</button>
+<button onclick="setAccessory('📿')">Collier</button>
+<button onclick="setAccessory('')">Aucun</button>
+</div>
 
-<button id="previewBtn">Créer mon avatar</button>
-</section>
-
-<section class="card">
-<h2>✨ Résultat</h2>
-<canvas id="canvas" width="700" height="850"></canvas>
-<button id="download">Télécharger mon avatar</button>
-</section>
+<div class="panel">
+<h3>🖼️ Aperçu</h3>
+<canvas id="canvas" width="600" height="750"></canvas>
+<br>
+<button onclick="downloadImage()">⬇️ Enregistrer mon avatar</button>
+</div>
 </main>
 
 <script>
-const file = document.getElementById("file");
-const photo = document.getElementById("photo");
-const canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d");
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+const photo=document.getElementById("photo");
+const statusText=document.getElementById("status");
 
-let picture = null;
+let img=null;
+let makeup="";
+let clothes="";
+let hair="";
+let accessory="";
 
-file.addEventListener("change",()=>{
- const f=file.files[0];
- if(!f)return;
- if(!f.type.startsWith("image/"))return;
- const url=URL.createObjectURL(f);
- const img=new Image();
- img.onload=()=>{
-  picture=img;
-  photo.src=url;
-  photo.style.display="block";
-  draw();
- };
- img.src=url;
-});
-
-const colors={
- rainbow:["#ff3b50","#ff9c36","#ffe34d","#36c879","#438aff","#a45bff"],
- pink:["#e88bc4","#f6b6d5","#b34f91"],
- blue:["#55a9e8","#b8e4ff","#356ab2"],
- purple:["#a45bff","#d8a6ff","#6940ad"],
- trans:["#5bcffa","#f5abb9","#ffffff","#f5abb9","#5bcffa"]
-};
+function setMakeup(v){makeup=v;draw()}
+function setClothes(v){clothes=v;draw()}
+function setHair(v){hair=v;draw()}
+function setAccessory(v){accessory=v;draw()}
 
 function draw(){
- const name=document.getElementById("name").value||"Mon avatar";
- const accessory=document.getElementById("accessory").value;
- const flag=document.getElementById("flag").value;
+  ctx.clearRect(0,0,600,750);
+  ctx.fillStyle="#f8e9f5";
+  ctx.fillRect(0,0,600,750);
 
- ctx.fillStyle="#17142a";
- ctx.fillRect(0,0,700,850);
+  if(!img){
+    ctx.fillStyle="#8d367f";
+    ctx.font="28px Arial";
+    ctx.textAlign="center";
+    ctx.fillText("Choisis une photo 📸",300,370);
+    return;
+  }
 
- const palette=colors[flag];
- const stripe=850/palette.length;
+  let ratio=Math.min(600/img.width,750/img.height);
+  let w=img.width*ratio;
+  let h=img.height*ratio;
+  ctx.drawImage(img,(600-w)/2,(750-h)/2,w,h);
 
- palette.forEach((c,i)=>{
-  ctx.globalAlpha=.3;
-  ctx.fillStyle=c;
-  ctx.fillRect(0,i*stripe,700,stripe);
- });
- ctx.globalAlpha=1;
-
- if(picture){
-  const scale=Math.min(560/picture.width,590/picture.height);
-  const w=picture.width*scale;
-  const h=picture.height*scale;
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(350,350,245,0,Math.PI*2);
-  ctx.clip();
-  ctx.drawImage(picture,350-w/2,350-h/2,w,h);
-  ctx.restore();
-  ctx.strokeStyle=palette[0];
-  ctx.lineWidth=18;
-  ctx.beginPath();
-  ctx.arc(350,350,245,0,Math.PI*2);
-  ctx.stroke();
- }else{
-  ctx.font="180px Arial";
   ctx.textAlign="center";
-  ctx.fillText("😊",350,420);
- }
- ctx.textAlign="center";
- ctx.font="65px Arial";
- ctx.fillStyle="white";
- ctx.fillText(accessory,350,115);
- ctx.font="bold 48px Arial";
- ctx.fillText(name,350,720);
- ctx.font="25px Arial";
- ctx.fillText("PRIDE AVATAR 🏳️‍🌈",350,780);
+  ctx.font="75px Arial";
+
+  if(clothes)ctx.fillText(clothes,300,690);
+  if(hair)ctx.fillText(hair,300,90);
+  if(accessory)ctx.fillText(accessory,500,130);
+
+  if(makeup){
+    ctx.font="55px Arial";
+    if(makeup==="💋")ctx.fillText("💋",300,500);
+    if(makeup==="✨")ctx.fillText("✨",260,280);
+    if(makeup==="🌸")ctx.fillText("🌸",340,350);
+  }
 }
 
-document.getElementById("previewBtn").onclick=draw;
-document.getElementById("download").onclick=()=>{
- draw();
- const link=document.createElement("a");
- link.download="pride-avatar.png";
- link.href=canvas.toDataURL("image/png");
- link.click();
-};
+photo.addEventListener("change",()=>{
+  const file=photo.files[0];
+  if(!file)return;
 
-["name","accessory","flag"].forEach(id=>{
- document.getElementById(id).addEventListener("input",draw);
+  if(!file.type.startsWith("image/")){
+    statusText.textContent="Choisis une image valide.";
+    return;
+  }
+
+  const url=URL.createObjectURL(file);
+  const newImage=new Image();
+
+  newImage.onload=()=>{
+    img=newImage;
+    statusText.textContent="Photo chargée ! Tu peux personnaliser ton avatar.";
+    draw();
+    URL.revokeObjectURL(url);
+  };
+
+  newImage.onerror=()=>{
+    statusText.textContent="Image non compatible. Essaie une photo JPG ou PNG.";
+    URL.revokeObjectURL(url);
+  };
+
+  newImage.src=url;
 });
+
+function downloadImage(){
+  if(!img){
+    alert("Choisis d'abord une photo !");
+    return;
+  }
+  const link=document.createElement("a");
+  link.download="mon-avatar.png";
+  link.href=canvas.toDataURL("image/png");
+  link.click();
+}
+
 draw();
 </script>
 </body>

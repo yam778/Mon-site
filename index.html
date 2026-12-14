@@ -7,35 +7,24 @@
 <title>Pride Avatar Studio</title>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;background:#171321;color:white;
-  font-family:Arial,sans-serif;text-align:center;
+body{margin:0;background:#171321;color:white;font-family:Arial;text-align:center}
+header{background:#a32b9b;padding:18px}
+h1{margin:0}
+main{max-width:650px;margin:auto;padding:14px}
+.panel{background:#292238;padding:15px;border-radius:16px;margin:12px 0}
+button,.upload,select{
+ background:#bd399f;color:white;border:0;border-radius:10px;
+ padding:12px;margin:5px;font-weight:bold
 }
-header{padding:20px;background:#a32b9b}
-h1{margin:0;font-size:25px}
-main{padding:15px;max-width:650px;margin:auto}
-.panel{
-  background:#292238;padding:15px;border-radius:16px;
-  margin:12px 0;
-}
-button,.upload{
-  background:#d94ab7;color:white;border:0;
-  padding:12px 15px;border-radius:12px;
-  margin:5px;font-weight:bold;cursor:pointer;
-}
-button:active{opacity:.7}
-canvas{
-  width:100%;background:#fff;border-radius:14px;
-  display:block;margin:auto;
-}
+button{cursor:pointer}
+canvas{width:100%;height:auto;background:#eee;border-radius:12px}
 input[type=file]{display:none}
+input[type=range]{width:90%}
 label{display:inline-block}
-h3{margin:8px}
-#status{color:#f6b8ee;font-size:13px}
+small{color:#e8cce8}
 </style>
 </head>
 <body>
-
 <header>
 <h1>🌈 Pride Avatar Studio</h1>
 <p>Ton style, tes règles !</p>
@@ -43,139 +32,299 @@ h3{margin:8px}
 
 <main>
 <div class="panel">
-  <label class="upload" for="photo">📸 Choisir une photo</label>
-  <input id="photo" type="file" accept="image/*">
-  <p id="status">Choisis une photo pour commencer.</p>
+<label class="upload" for="photo">📸 Importer une photo</label>
+<input id="photo" type="file" accept="image/*">
+<p id="status">Choisis une photo pour commencer.</p>
 </div>
 
 <div class="panel">
-<h3>💄 Maquillage</h3>
-<button onclick="setMakeup('💋')">Rouge à lèvres</button>
-<button onclick="setMakeup('✨')">Fard à paupières</button>
-<button onclick="setMakeup('🌸')">Blush</button>
-<button onclick="setMakeup('')">Aucun</button>
+<h3>💄 Maquillage automatique</h3>
+<button onclick="makeup='lip';draw()">Rouge à lèvres</button>
+<button onclick="makeup='eye';draw()">Fard à paupières</button>
+<button onclick="makeup='blush';draw()">Blush</button>
+<button onclick="makeup='all';draw()">Tout appliquer</button>
+<button onclick="makeup='none';draw()">Enlever</button>
+<br>
+<label>Couleur du maquillage</label>
+<input id="color" type="color" value="#d92d79" oninput="draw()">
 </div>
 
 <div class="panel">
 <h3>👗 Vêtements</h3>
-<button onclick="setClothes('👗')">Robe</button>
-<button onclick="setClothes('👚')">Haut</button>
-<button onclick="setClothes('👖')">Jupe / pantalon</button>
-<button onclick="setClothes('')">Aucun</button>
+<select id="clothes" onchange="draw()">
+<option value="none">Aucun</option>
+<option value="dress">Robe</option>
+<option value="top">Haut</option>
+<option value="skirt">Jupe</option>
+<option value="coat">Veste</option>
+</select>
+<br>
+<label>Couleur de la tenue</label>
+<input id="clothColor" type="color" value="#d94ab7" oninput="draw()">
+<p><small>Ajuste la position de la tenue sur la photo.</small></p>
+<label>Position verticale</label><br>
+<input id="posY" type="range" min="35" max="90" value="65" oninput="draw()">
+<br>
+<label>Taille</label><br>
+<input id="scale" type="range" min="50" max="150" value="100" oninput="draw()">
 </div>
 
 <div class="panel">
 <h3>💇 Coiffure</h3>
-<button onclick="setHair('💇‍♀️')">Longue</button>
-<button onclick="setHair('🎀')">Avec un nœud</button>
-<button onclick="setHair('👑')">Couronne</button>
-<button onclick="setHair('')">Aucune</button>
+<select id="hair" onchange="draw()">
+<option value="none">Naturelle</option>
+<option value="long">Cheveux longs</option>
+<option value="bun">Chignon</option>
+<option value="fringe">Frange</option>
+</select>
+<label>Couleur des cheveux</label>
+<input id="hairColor" type="color" value="#321b25" oninput="draw()">
 </div>
 
 <div class="panel">
 <h3>💍 Accessoires</h3>
-<button onclick="setAccessory('💎')">Boucles d'oreilles</button>
-<button onclick="setAccessory('🕶️')">Lunettes</button>
-<button onclick="setAccessory('📿')">Collier</button>
-<button onclick="setAccessory('')">Aucun</button>
+<select id="accessory" onchange="draw()">
+<option value="none">Aucun</option>
+<option value="glasses">Lunettes</option>
+<option value="crown">Couronne</option>
+<option value="necklace">Collier</option>
+</select>
 </div>
 
 <div class="panel">
-<h3>🖼️ Aperçu</h3>
+<h3>Résultat</h3>
 <canvas id="canvas" width="600" height="750"></canvas>
 <br>
-<button onclick="downloadImage()">⬇️ Enregistrer mon avatar</button>
+<button onclick="download()">⬇️ Enregistrer la photo</button>
 </div>
 </main>
 
-<script>
+<script type="module">
+import {FaceLandmarker,FilesetResolver}
+from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
 const canvas=document.getElementById("canvas");
 const ctx=canvas.getContext("2d");
-const photo=document.getElementById("photo");
-const statusText=document.getElementById("status");
+const status=document.getElementById("status");
+let img=null,landmarker=null,face=null;
+let makeup="none";
 
-let img=null;
-let makeup="";
-let clothes="";
-let hair="";
-let accessory="";
+const modelURL=
+"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
 
-function setMakeup(v){makeup=v;draw()}
-function setClothes(v){clothes=v;draw()}
-function setHair(v){hair=v;draw()}
-function setAccessory(v){accessory=v;draw()}
-
-function draw(){
-  ctx.clearRect(0,0,600,750);
-  ctx.fillStyle="#f8e9f5";
-  ctx.fillRect(0,0,600,750);
-
-  if(!img){
-    ctx.fillStyle="#8d367f";
-    ctx.font="28px Arial";
-    ctx.textAlign="center";
-    ctx.fillText("Choisis une photo 📸",300,370);
-    return;
-  }
-
-  let ratio=Math.min(600/img.width,750/img.height);
-  let w=img.width*ratio;
-  let h=img.height*ratio;
-  ctx.drawImage(img,(600-w)/2,(750-h)/2,w,h);
-
-  ctx.textAlign="center";
-  ctx.font="75px Arial";
-
-  if(clothes)ctx.fillText(clothes,300,690);
-  if(hair)ctx.fillText(hair,300,90);
-  if(accessory)ctx.fillText(accessory,500,130);
-
-  if(makeup){
-    ctx.font="55px Arial";
-    if(makeup==="💋")ctx.fillText("💋",300,500);
-    if(makeup==="✨")ctx.fillText("✨",260,280);
-    if(makeup==="🌸")ctx.fillText("🌸",340,350);
-  }
+async function setup(){
+ try{
+  const vision=await FilesetResolver.forVisionTasks(
+   "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+  );
+  landmarker=await FaceLandmarker.createFromOptions(vision,{
+   baseOptions:{modelAssetPath:modelURL},
+   runningMode:"IMAGE",
+   numFaces:1
+  });
+  status.textContent="Détection du visage prête.";
+  if(img)detect();
+ }catch(e){
+  status.textContent="Détection indisponible. Vérifie ta connexion.";
+ }
 }
+setup();
 
-photo.addEventListener("change",()=>{
-  const file=photo.files[0];
-  if(!file)return;
-
-  if(!file.type.startsWith("image/")){
-    statusText.textContent="Choisis une image valide.";
-    return;
-  }
-
-  const url=URL.createObjectURL(file);
-  const newImage=new Image();
-
-  newImage.onload=()=>{
-    img=newImage;
-    statusText.textContent="Photo chargée ! Tu peux personnaliser ton avatar.";
-    draw();
-    URL.revokeObjectURL(url);
-  };
-
-  newImage.onerror=()=>{
-    statusText.textContent="Image non compatible. Essaie une photo JPG ou PNG.";
-    URL.revokeObjectURL(url);
-  };
-
-  newImage.src=url;
+document.getElementById("photo").addEventListener("change",e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ if(!file.type.startsWith("image/")){
+  status.textContent="Choisis une image valide.";return;
+ }
+ const url=URL.createObjectURL(file);
+ const newImg=new Image();
+ newImg.onload=()=>{
+  img=newImg;
+  canvas.width=img.naturalWidth;
+  canvas.height=img.naturalHeight;
+  face=null;
+  detect();
+  URL.revokeObjectURL(url);
+ };
+ newImg.onerror=()=>{
+  status.textContent="Photo incompatible. Essaie un fichier JPG ou PNG.";
+  URL.revokeObjectURL(url);
+ };
+ newImg.src=url;
 });
 
-function downloadImage(){
-  if(!img){
-    alert("Choisis d'abord une photo !");
-    return;
+function detect(){
+ if(!img)return;
+ if(landmarker){
+  try{
+   const result=landmarker.detect(img);
+   face=result.faceLandmarks?.[0]||null;
+   status.textContent=face?
+    "Visage détecté ! Choisis ton style.":
+    "Visage non détecté. Essaie une photo de face.";
+  }catch(e){
+   status.textContent="Erreur pendant la détection.";
   }
-  const link=document.createElement("a");
-  link.download="mon-avatar.png";
-  link.href=canvas.toDataURL("image/png");
-  link.click();
+ }
+ draw();
 }
 
+function point(i){
+ return {x:face[i].x*canvas.width,y:face[i].y*canvas.height};
+}
+function polygon(indices,color){
+ if(!face)return;
+ ctx.beginPath();
+ indices.forEach((i,n)=>{
+  const p=point(i);
+  if(n===0)ctx.moveTo(p.x,p.y);
+  else ctx.lineTo(p.x,p.y);
+ });
+ ctx.closePath();
+ ctx.fillStyle=color;
+ ctx.fill();
+}
+function ellipse(x,y,rx,ry,color){
+ ctx.beginPath();
+ ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+ ctx.fillStyle=color;
+ ctx.fill();
+}
+function makeupDraw(){
+ if(!face||makeup==="none")return;
+ const color=document.getElementById("color").value;
+ if(makeup==="lip"||makeup==="all"){
+  polygon([61,146,91,181,84,17,314,405,321,375,291],color+"bb");
+  polygon([78,95,88,178,87,14,317,402,318,324], "#ffffff55");
+ }
+ if(makeup==="eye"||makeup==="all"){
+  polygon([33,160,158,133,153,144,145],color+"88");
+  polygon([362,385,387,263,373,380,374],color+"88");
+ }
+ if(makeup==="blush"||makeup==="all"){
+  const a=point(50),b=point(280);
+  ellipse(a.x,a.y,canvas.width*.035,canvas.width*.018,color+"55");
+  ellipse(b.x,b.y,canvas.width*.035,canvas.width*.018,color+"55");
+ }
+}
+
+function clothingDraw(){
+ const type=document.getElementById("clothes").value;
+ if(type==="none")return;
+ const color=document.getElementById("clothColor").value;
+ const y=canvas.height*Number(document.getElementById("posY").value)/100;
+ const s=Number(document.getElementById("scale").value)/100;
+ const w=canvas.width*.27*s;
+ const h=canvas.height*.27*s;
+ const x=canvas.width/2;
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.fillStyle=color;
+ ctx.strokeStyle="#ffffff";
+ ctx.lineWidth=Math.max(2,canvas.width*.004);
+ ctx.beginPath();
+ if(type==="dress"){
+  ctx.moveTo(-w*.5,-h*.5);ctx.lineTo(w*.5,-h*.5);
+  ctx.lineTo(w,h*.65);ctx.lineTo(-w,h*.65);
+ }else if(type==="skirt"){
+  ctx.moveTo(-w*.5,-h*.25);ctx.lineTo(w*.5,-h*.25);
+  ctx.lineTo(w,h*.65);ctx.lineTo(-w,h*.65);
+ }else{
+  ctx.moveTo(-w*.7,-h*.5);ctx.lineTo(w*.7,-h*.5);
+  ctx.lineTo(w,h*.6);ctx.lineTo(-w,h*.6);
+ }
+ ctx.closePath();ctx.fill();ctx.stroke();
+ if(type!=="skirt"){
+  ctx.beginPath();
+  ctx.moveTo(-w*.18,-h*.5);ctx.lineTo(0,-h*.25);
+  ctx.lineTo(w*.18,-h*.5);ctx.stroke();
+ }
+ ctx.restore();
+}
+
+function hairDraw(){
+ if(!face)return;
+ const type=document.getElementById("hair").value;
+ if(type==="none")return;
+ const color=document.getElementById("hairColor").value;
+ const forehead=point(10),left=point(127),right=point(356);
+ ctx.fillStyle=color;
+ if(type==="long"){
+  ctx.beginPath();
+  ctx.moveTo(left.x,left.y);
+  ctx.quadraticCurveTo(forehead.x,forehead.y-canvas.width*.08,right.x,right.y);
+  ctx.lineTo(right.x+canvas.width*.04,right.y+canvas.height*.35);
+  ctx.lineTo(left.x-canvas.width*.04,left.y+canvas.height*.35);
+  ctx.closePath();ctx.fill();
+ }else if(type==="bun"){
+  ellipse(forehead.x,forehead.y-canvas.width*.07,
+  canvas.width*.09,canvas.width*.07,color);
+ }else{
+  ctx.beginPath();
+  ctx.moveTo(left.x,forehead.y);
+  ctx.quadraticCurveTo(forehead.x,forehead.y+canvas.width*.10,
+  right.x,forehead.y);
+  ctx.lineTo(right.x,forehead.y+canvas.width*.05);
+  ctx.lineTo(left.x,forehead.y+canvas.width*.05);
+  ctx.fill();
+ }
+}
+
+function accessoryDraw(){
+ if(!face)return;
+ const type=document.getElementById("accessory").value;
+ const a=point(33),b=point(263),top=point(10);
+ ctx.strokeStyle="#e8c45b";
+ ctx.fillStyle="#e8c45b";
+ ctx.lineWidth=canvas.width*.009;
+ if(type==="glasses"){
+  const p=point(133),q=point(362);
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,canvas.width*.045,0,Math.PI*2);
+  ctx.arc(q.x,q.y,canvas.width*.045,0,Math.PI*2);
+  ctx.stroke();
+  ctx.beginPath();ctx.moveTo(p.x+canvas.width*.045,p.y);
+  ctx.lineTo(q.x-canvas.width*.045,q.y);ctx.stroke();
+ }else if(type==="crown"){
+  ctx.beginPath();
+  ctx.moveTo(top.x-canvas.width*.09,top.y);
+  ctx.lineTo(top.x-canvas.width*.07,top.y-canvas.width*.08);
+  ctx.lineTo(top.x,top.y-canvas.width*.03);
+  ctx.lineTo(top.x+canvas.width*.07,top.y-canvas.width*.08);
+  ctx.lineTo(top.x+canvas.width*.09,top.y);
+  ctx.stroke();
+ }else if(type==="necklace"){
+  const p=point(152),q=point(377);
+  ctx.beginPath();ctx.moveTo(p.x,p.y);
+  ctx.quadraticCurveTo(canvas.width/2,p.y+canvas.height*.12,q.x,q.y);
+  ctx.stroke();
+ }
+}
+
+function draw(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ if(img)ctx.drawImage(img,0,0,canvas.width,canvas.height);
+ else{
+  ctx.fillStyle="#f8e9f5";ctx.fillRect(0,0,600,750);
+  ctx.fillStyle="#7b367d";ctx.font="28px Arial";
+  ctx.textAlign="center";ctx.fillText("Importe une photo",300,370);
+  return;
+ }
+ makeupDraw();
+ hairDraw();
+ accessoryDraw();
+ clothingDraw();
+}
+window.draw=draw;
+window.makeup=makeup;
+window.download=()=>{
+ if(!img){alert("Importe une photo d'abord.");return;}
+ const a=document.createElement("a");
+ a.download="pride-avatar.png";
+ a.href=canvas.toDataURL("image/png");
+ a.click();
+};
+window.makeup="none";
 draw();
 </script>
 </body>

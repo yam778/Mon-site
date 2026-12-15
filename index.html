@@ -7,314 +7,93 @@
 <title>Pride Avatar Studio</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#171321;color:#fff;font-family:Arial,sans-serif}
-header{text-align:center;padding:22px;background:linear-gradient(120deg,#8734b9,#e13b9d)}
-h1{margin:0;font-size:27px}
-main{max-width:760px;margin:auto;padding:14px}
-.panel{background:#292238;padding:15px;border-radius:16px;margin:12px 0}
-h2{font-size:18px;margin:0 0 12px}
-button,.upload,select{
- border:0;border-radius:10px;padding:12px;margin:4px;
- background:#a83ca9;color:white;font-weight:bold
+body{
+ margin:0;background:#171321;color:white;
+ font-family:Arial,sans-serif
 }
-button:active{opacity:.7}
-input[type=file]{display:none}
-input[type=color]{width:48px;height:40px;border:0;background:none}
-input[type=range]{width:100%}
-canvas{width:100%;height:auto;background:#eee;border-radius:12px;touch-action:pan-y}
-.controls{display:flex;flex-wrap:wrap;gap:5px}
-small{color:#dfcbe8}
+header{
+ padding:28px 15px;text-align:center;
+ background:linear-gradient(120deg,#7728a5,#e33a9b)
+}
+h1{margin:0;font-size:28px}
+header p{margin-bottom:0}
+main{max-width:900px;margin:auto;padding:16px}
+.card{
+ background:#292238;padding:18px;
+ border-radius:16px;margin-bottom:16px
+}
+h2{font-size:20px;margin-top:0}
+p{line-height:1.5}
+iframe{
+ width:100%;height:850px;border:0;
+ border-radius:12px;background:white
+}
+a.button{
+ display:inline-block;padding:13px 18px;
+ border-radius:10px;background:#c13ca8;
+ color:white;text-decoration:none;font-weight:bold;
+ margin:5px 0
+}
+.note{font-size:13px;color:#d9c9e2}
+footer{text-align:center;padding:20px;color:#cbbbd5}
 </style>
 </head>
+
 <body>
 <header>
-<h1>PRIDE AVATAR STUDIO</h1>
-<p>Crée ton propre style gratuitement</p>
+ <h1>🌈 PRIDE AVATAR STUDIO</h1>
+ <p>Imagine ton style. Essaie tes tenues.</p>
 </header>
+
 <main>
+ <section class="card">
+  <h2>👗 Essayage virtuel par IA</h2>
+  <p>
+   Importe ta photo, choisis une photo de vêtement
+   et laisse l'intelligence artificielle créer ton essayage.
+  </p>
+  <p class="note">
+   Conseil : utilise une photo de toi en pied ou cadrée
+   suffisamment large, avec une bonne lumière.
+  </p>
+  <a class="button"
+     href="https://huggingface.co/spaces/yisol/IDM-VTON"
+     target="_blank" rel="noopener">
+     Ouvrir l'essayage en plein écran ↗
+  </a>
+ </section>
 
-<div class="panel">
-<h2>📷 Ta photo</h2>
-<label class="upload" for="photo">Importer une photo</label>
-<input id="photo" type="file" accept="image/*">
-<p id="status">Aucune photo sélectionnée.</p>
-</div>
+ <section class="card">
+  <h2>✨ Ton cabine d'essayage</h2>
+  <iframe
+   src="https://yisol-idm-vton.hf.space"
+   title="Essayage virtuel IDM-VTON"
+   allow="camera">
+  </iframe>
+ </section>
 
-<div class="panel">
-<h2>💄 Maquillage</h2>
-<div class="controls">
-<button onclick="setEffect('lip')">Rouge à lèvres</button>
-<button onclick="setEffect('blush')">Blush</button>
-<button onclick="setEffect('eyeshadow')">Fard à paupières</button>
-<button onclick="setEffect('liner')">Eyeliner</button>
-<button onclick="setEffect('mascara')">Mascara</button>
-<button onclick="setEffect('none')">Effacer</button>
-</div>
-<label>Couleur</label>
-<input id="makeColor" type="color" value="#d52c70">
-</div>
+ <section class="card">
+  <h2>💄 Prochaines fonctions</h2>
+  <p>Maquillage : rouge à lèvres, eyeliner, mascara et blush.</p>
+  <p>Coiffures : cheveux longs, courts, frange et chignon.</p>
+  <p>Accessoires : lunettes, colliers et boucles d'oreilles.</p>
+  <p class="note">
+   Ces fonctions ne sont pas encore connectées à l'IA.
+  </p>
+ </section>
 
-<div class="panel">
-<h2>👗 Vêtements</h2>
-<div class="controls">
-<button onclick="addClothes('dress')">Robe</button>
-<button onclick="addClothes('top')">Haut</button>
-<button onclick="addClothes('skirt')">Jupe</button>
-<button onclick="addClothes('pants')">Pantalon</button>
-</div>
-<label>Couleur</label>
-<input id="clothColor" type="color" value="#d94baf">
-</div>
-
-<div class="panel">
-<h2>💇 Coiffures</h2>
-<div class="controls">
-<button onclick="addHair('long')">Cheveux longs</button>
-<button onclick="addHair('bun')">Chignon</button>
-<button onclick="addHair('fringe')">Frange</button>
-</div>
-</div>
-
-<div class="panel">
-<h2>💍 Accessoires</h2>
-<div class="controls">
-<button onclick="addAccessory('glasses')">Lunettes</button>
-<button onclick="addAccessory('necklace')">Collier</button>
-<button onclick="addAccessory('earrings')">Boucles d'oreilles</button>
-<button onclick="addAccessory('crown')">Couronne</button>
-</div>
-</div>
-
-<div class="panel">
-<h2>🛠️ Ajuster l'élément sélectionné</h2>
-<p><small>Touche un élément sur la photo pour le sélectionner, puis règle sa position.</small></p>
-<label>Horizontal</label>
-<input id="moveX" type="range" min="-250" max="250" value="0">
-<label>Vertical</label>
-<input id="moveY" type="range" min="-250" max="250" value="0">
-<label>Taille</label>
-<input id="size" type="range" min="20" max="250" value="100">
-<button onclick="removeSelected()">Supprimer l'élément</button>
-</div>
-
-<div class="panel">
-<h2>✨ Ton résultat</h2>
-<canvas id="canvas" width="600" height="750"></canvas>
-<br>
-<button onclick="download()">Enregistrer ma photo</button>
-<button onclick="resetAll()">Recommencer</button>
-</div>
+ <section class="card">
+  <h2>🔒 Confidentialité</h2>
+  <p class="note">
+   L'essayage est fourni par un service externe.
+   Les photos que tu lui envoies sont transmises à ce service.
+   N'utilise que des photos que tu as le droit de partager.
+  </p>
+ </section>
 </main>
 
-<script>
-const canvas=document.getElementById("canvas");
-const ctx=canvas.getContext("2d");
-let photo=null;
-let effects=[];
-let selected=-1;
-let makeup="none";
-
-function setEffect(type){
- makeup=type;
- if(!photo)return;
- effects.push({
-  type, x:300,y:250,size:100,
-  color:document.getElementById("makeColor").value
- });
- selected=effects.length-1;
- draw();
-}
-
-function addClothes(type){
- if(!photo)return alert("Importe d'abord une photo.");
- effects.push({
-  type,x:300,y:510,size:100,
-  color:document.getElementById("clothColor").value
- });
- selected=effects.length-1;
- draw();
-}
-function addHair(type){
- if(!photo)return alert("Importe d'abord une photo.");
- effects.push({type,x:300,y:130,size:100,color:"#38202b"});
- selected=effects.length-1;
- draw();
-}
-function addAccessory(type){
- if(!photo)return alert("Importe d'abord une photo.");
- effects.push({type,x:300,y:250,size:100,color:"#e5bd53"});
- selected=effects.length-1;
- draw();
-}
-
-document.getElementById("photo").onchange=e=>{
- const f=e.target.files[0];
- if(!f)return;
- if(!f.type.startsWith("image/"))return alert("Fichier image invalide.");
- const reader=new FileReader();
- reader.onload=()=>{
-  const im=new Image();
-  im.onload=()=>{
-   photo=im;effects=[];selected=-1;
-   canvas.width=600;canvas.height=750;
-   document.getElementById("status").textContent="Photo chargée.";
-   draw();
-  };
-  im.src=reader.result;
- };
- reader.readAsDataURL(f);
-};
-
-function shape(e){
- const x=e.x,y=e.y,s=e.size/100;
- ctx.save();
- ctx.translate(x,y);
- ctx.scale(s,s);
- ctx.fillStyle=e.color;
- ctx.strokeStyle=e.color;
- ctx.lineWidth=7;
-
- if(e.type==="dress"){
-  ctx.beginPath();
-  ctx.moveTo(-75,-65);ctx.lineTo(75,-65);
-  ctx.lineTo(125,155);ctx.lineTo(-125,155);
-  ctx.closePath();ctx.fill();
-  ctx.fillStyle="#ffffff55";
-  ctx.fillRect(-8,-60,16,190);
- }
- if(e.type==="top"){
-  ctx.beginPath();
-  ctx.moveTo(-85,-65);ctx.lineTo(-135,-25);
-  ctx.lineTo(-95,25);ctx.lineTo(-75,100);
-  ctx.lineTo(75,100);ctx.lineTo(95,25);
-  ctx.lineTo(135,-25);ctx.lineTo(85,-65);
-  ctx.closePath();ctx.fill();
- }
- if(e.type==="skirt"){
-  ctx.beginPath();ctx.moveTo(-65,-35);
-  ctx.lineTo(65,-35);ctx.lineTo(115,120);
-  ctx.lineTo(-115,120);ctx.closePath();ctx.fill();
- }
- if(e.type==="pants"){
-  ctx.fillRect(-80,-55,160,50);
-  ctx.fillRect(-80,-10,70,180);
-  ctx.fillRect(10,-10,70,180);
- }
- if(e.type==="long"){
-  ctx.beginPath();ctx.ellipse(0,0,105,145,0,0,7);ctx.fill();
-  ctx.fillStyle="#f1c5dc";
-  ctx.beginPath();ctx.ellipse(0,15,65,100,0,0,7);ctx.fill();
- }
- if(e.type==="bun"){
-  ctx.beginPath();ctx.arc(0,0,65,0,7);ctx.fill();
-  ctx.beginPath();ctx.arc(0,-70,38,0,7);ctx.fill();
- }
- if(e.type==="fringe"){
-  ctx.beginPath();ctx.arc(0,0,85,Math.PI,0);ctx.fill();
-  ctx.fillRect(-80,-8,160,30);
- }
- if(e.type==="glasses"){
-  ctx.strokeStyle="#171321";ctx.lineWidth=7;
-  ctx.beginPath();ctx.arc(-42,0,34,0,7);ctx.arc(42,0,34,0,7);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(8,0);ctx.stroke();
- }
- if(e.type==="necklace"){
-  ctx.beginPath();ctx.ellipse(0,0,80,40,0,0,Math.PI);ctx.stroke();
-  ctx.beginPath();ctx.arc(0,40,9,0,7);ctx.fill();
- }
- if(e.type==="earrings"){
-  ctx.beginPath();ctx.arc(-65,0,12,0,7);ctx.arc(65,0,12,0,7);ctx.fill();
-  ctx.beginPath();ctx.arc(-65,30,8,0,7);ctx.arc(65,30,8,0,7);ctx.fill();
- }
- if(e.type==="crown"){
-  ctx.beginPath();ctx.moveTo(-70,35);
-  ctx.lineTo(-65,-35);ctx.lineTo(-20,5);
-  ctx.lineTo(0,-65);ctx.lineTo(20,5);
-  ctx.lineTo(65,-35);ctx.lineTo(70,35);
-  ctx.closePath();ctx.fill();
- }
- if(e.type==="lip"){
-  ctx.fillStyle=e.color+"bb";
-  ctx.beginPath();ctx.ellipse(0,0,38,13,0,0,7);ctx.fill();
- }
- if(e.type==="blush"){
-  ctx.globalAlpha=.4;
-  ctx.beginPath();ctx.ellipse(0,0,45,20,0,0,7);ctx.fill();
- }
- if(e.type==="eyeshadow"){
-  ctx.globalAlpha=.5;
-  ctx.beginPath();ctx.ellipse(0,0,48,15,0,0,7);ctx.fill();
- }
- if(e.type==="liner"||e.type==="mascara"){
-  ctx.beginPath();ctx.moveTo(-45,0);
-  ctx.quadraticCurveTo(0,-20,45,0);ctx.stroke();
- }
- ctx.restore();
-}
-
-function draw(){
- ctx.clearRect(0,0,600,750);
- if(!photo){
-  ctx.fillStyle="#f5e8f4";ctx.fillRect(0,0,600,750);
-  ctx.fillStyle="#8b398e";ctx.font="26px Arial";
-  ctx.textAlign="center";ctx.fillText("Importe une photo",300,370);
-  return;
- }
- const scale=Math.min(600/photo.width,750/photo.height);
- const w=photo.width*scale,h=photo.height*scale;
- ctx.drawImage(photo,(600-w)/2,(750-h)/2,w,h);
- effects.forEach((e,i)=>{
-  shape(e);
-  if(i===selected){
-   ctx.strokeStyle="white";ctx.lineWidth=2;
-   ctx.strokeRect(e.x-90,e.y-90,180,180);
-  }
- });
-}
-canvas.onclick=e=>{
- if(!photo)return;
- const r=canvas.getBoundingClientRect();
- const x=(e.clientX-r.left)*600/r.width;
- const y=(e.clientY-r.top)*750/r.height;
- selected=-1;
- effects.forEach((el,i)=>{
-  if(Math.abs(el.x-x)<100&&Math.abs(el.y-y)<100)selected=i;
- });
- if(selected>=0){
-  document.getElementById("moveX").value=0;
-  document.getElementById("moveY").value=0;
-  document.getElementById("size").value=effects[selected].size;
- }
- draw();
-};
-
-function update(){
- if(selected<0)return;
- const e=effects[selected];
- e.x=300+Number(document.getElementById("moveX").value);
- e.y=375+Number(document.getElementById("moveY").value);
- e.size=Number(document.getElementById("size").value);
- draw();
-}
-["moveX","moveY","size"].forEach(id=>{
- document.getElementById(id).addEventListener("input",update);
-});
-
-function removeSelected(){
- if(selected<0)return;
- effects.splice(selected,1);selected=-1;draw();
-}
-function resetAll(){
- effects=[];selected=-1;draw();
-}
-function download(){
- if(!photo)return alert("Importe une photo.");
- const a=document.createElement("a");
- a.download="pride-avatar.png";
- a.href=canvas.toDataURL("image/png");
- a.click();
-}
-draw();
-</script>
+<footer>
+ Pride Avatar Studio · Version gratuite
+</footer>
 </body>
 </html>
